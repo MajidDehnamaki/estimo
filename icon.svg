@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" role="img" aria-labelledby="name">
+  <title id="name">estimo</title>
+  <g id="mascot" stroke="#113e40" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="8" y="12" width="42" height="53" rx="10" transform="rotate(-13 29 38)" fill="#ffbd48"/>
+    <g transform="rotate(9 41 34)">
+      <rect x="18" y="6" width="46" height="56" rx="11" fill="#0c9d88"/>
+      <rect x="18" y="5" width="46" height="53" rx="11" fill="#91ead3"/>
+      <path d="m27 10 3.5 5-3.5 5-3.5-5zm28 33 3.5 5-3.5 5-3.5-5z" stroke="none" fill="#007563"/>
+      <ellipse cx="32" cy="29" rx="3.3" ry="4.7" fill="#113e40" stroke="none"/>
+      <path d="M46 30q3.5-6 7 0" fill="none"/>
+      <path d="M35 36q6 2 12 0c-1 10-11 10-12 0Z" fill="#113e40" stroke-width="1.6"/>
+      <path d="M37.7 41q3.1-3 6.6 0-3.3 3.8-6.6 0" fill="#ff9285" stroke="none"/>
+      <path d="M27 36h3m22 0h3" stroke="#ff9485" stroke-width="4"/>
+    </g>
+  </g>
+</svg>

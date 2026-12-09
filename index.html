@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>estimo | اسکرام پوکر</title>
+<link rel='icon' href='/icon.svg' type='image/svg+xml'>
+<link rel="stylesheet" href="/style.css">
+<script defer src="/app.js"></script>
+<header><a href="/" class="brand"><img src="/estimo.svg" width="159" height="42" alt="estimo"></a>
+<button id="help" class="plain"><span class="question">؟</span> راهنمای بازی</button></header>
+<main>
+<section id="home">
+<div class="art" aria-hidden="true"><i>3</i><i>8</i><i>5</i><b>✦</b><b>✦</b><b>✦</b></div>
+<h1>اسکرام پوکر استیمو</h1>
+<p>با هم‌تیمی‌هایت زمان انجام کارها را تخمین بزن.</p>
+<form id="setup" class="panel">
+<div class="tabs"><button type="button" id="create">ساخت اتاق</button><button type="button" id="join">ورود به اتاق</button></div>
+<label>نام شما<input id="person" placeholder="مثلاً مجید" required maxlength="24" autocomplete="given-name"></label>
+<label id="titleLabel">نام اتاق<input id="title" placeholder="مثلاً اسپرینت ۱۲" required maxlength="48"></label>
+<label id="codeLabel">کد اتاق<input id="code" dir="ltr" maxlength="22" required autocapitalize="none" spellcheck="false" placeholder="کد دعوت ۲۲ کاراکتری"></label>
+<fieldset id="options"><legend>سری کارت‌ها</legend>
+<label><input type="radio" name="deck" value="regular">معمولی<small dir="ltr">0, ½, 1, 2, 3, 4, …</small></label>
+<label><input type="radio" name="deck" value="fib" checked>فیبوناچی<small dir="ltr">0, 1, 2, 3, 5, 8, …</small></label>
+</fieldset>
+<button class="primary" id="submit"></button>
+</form></section>
+<section id="room" hidden>
+<div class="bar"><h1 id="roomName"></h1><button id="leave" class="plain">خروج از اتاق</button></div>
+<div class="layout">
+<div class="panel board">
+<div class="bar"><strong id="round"></strong><span id="count"></span></div>
+<div id="people"></div>
+<h2 id="result" aria-live="polite"></h2>
+<button id="action" class="primary"></button>
+</div>
+<aside class="panel"><strong>دعوت هم‌تیمی‌ها</strong><img id="qr" alt="کد QR ورود به اتاق"><div dir="ltr" id="roomId"></div>
+<button id="copy">کپی لینک دعوت</button><input id="link" readonly dir="ltr" hidden aria-label="لینک دعوت"></aside>
+</div>
+<div class="panel" id="voting"><strong>تخمین شما چند ساعت است؟</strong><div id="cards" dir="ltr"></div></div>
+</section>
+<div id="status" role="alert"></div>
+</main>
+<dialog><h2>راهنمای بازی</h2><p>یک اتاق بساز و لینک، کد اتاق یا QR را با تیمت به اشتراک بگذار.</p><p>هر نفر یک کارت ساعت انتخاب می‌کند. تا قبل از نمایش، می‌توانی رأی خودت را عوض کنی یا با انتخاب دوباره برداری.</p><p>میزبان کارت‌ها را برای همه رو می‌کند. بعد از دیدن میانگین ساعت‌ها، می‌توانید دور بعد را شروع کنید.</p><p>☕ برای درخواست استراحت و ∞ برای کار بیش از حد بزرگ است. فقط رأی‌های عددی در میانگین حساب می‌شوند.</p><button class="primary">متوجه شدم</button></dialog>
+</html>
