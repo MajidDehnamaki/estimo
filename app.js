@@ -3,7 +3,8 @@ const number = n => n.toLocaleString('fa-IR',{maximumFractionDigits:2})
 const dialog = document.querySelector('dialog')
 $('help').onclick = () => dialog.showModal()
 dialog.querySelector('button').onclick = () => dialog.close()
-let joining, socket, state, stopped = false
+let joining, socket, state, resumeRequest, retryTimer, stopped = false
+let editingVote = false
 function mode(join) {
   joining = join
   $('create').ariaPressed = String(!join)
@@ -29,6 +30,13 @@ $('setup').onsubmit = e => {
     {action:'create',name,title:$('title').value.trim(),deck:$('setup').elements.deck.value})
 }
 function connect(request) {
+  editingVote = false
+  clearTimeout(retryTimer)
+  if (socket) {
+    socket.onopen = socket.onmessage = socket.onclose = null
+    socket.close()
+  }
+  document.querySelector('.board').inert = $('voting').inert = true
   $('submit').disabled = true
   $('status').textContent = 'در حال اتصال…'
   const ws = socket = new WebSocket(location.origin.replace(/^http/,'ws'))
@@ -42,6 +50,9 @@ function connect(request) {
       return
     }
     if (data.error) {
+      resumeRequest = state = null
+      $('room').hidden = true
+      $('home').hidden = false
       $('status').textContent = data.error
       $('submit').disabled = false
       ws.onclose = null
@@ -51,7 +62,6 @@ function connect(request) {
     $('status').textContent = ''
     if (!state) {
       history.replaceState(null,'','/#room='+data.id)
-      sessionStorage[data.id] = data.token
       $('home').hidden = true
       $('room').hidden = false
       $('roomName').textContent = data.title
@@ -59,22 +69,36 @@ function connect(request) {
       $('copy').disabled = true
     }
     state = data
+    sessionStorage[data.id] = data.token
+    resumeRequest = {action:'join',id:data.id,token:data.token,name:sessionStorage.person}
+    document.querySelector('.board').inert = $('voting').inert = false
     render()
   }
   ws.onclose = e => {
     if (stopped) return
     if (e.code === 4001) {
+      resumeRequest = state = null
+      $('home').hidden = false
+      $('submit').disabled = false
       $('room').hidden = true
       $('status').textContent = 'این نشست در زبانهٔ دیگری باز شده است.'
-    } else if (state) {
+    } else if (resumeRequest) {
+      document.querySelector('.board').inert = $('voting').inert = true
       $('status').textContent = 'ارتباط قطع شد. در حال اتصال دوباره…'
-      setTimeout(()=>connect({action:'join',id:state.id,token:state.token,name:sessionStorage.person}),1200)
+      retryTimer = setTimeout(resume,1200)
     } else {
       $('submit').disabled = false
       $('status').textContent = 'اتصال برقرار نشد. دوباره تلاش کنید.'
     }
   }
 }
+function resume() {
+  if (resumeRequest && !stopped) connect(resumeRequest)
+}
+window.addEventListener('online',resume)
+document.addEventListener('visibilitychange',()=>{
+  if (document.visibilityState === 'visible') resume()
+})
 $('copy').onclick = async () => {
   try {
     await navigator.clipboard.writeText($('link').value)
@@ -89,6 +113,12 @@ $('leave').onclick = () => {
   location.assign('/')
 }
 $('action').onclick = () => send(state.open ? 'next' : 'reveal')
+$('reset').onclick = () => send('reset')
+$('edit').onclick = () => {
+  editingVote = true
+  render()
+  $('cards').querySelector('[aria-pressed="true"]')?.focus()
+}
 function render() {
   const {people,me,open,round,mine,deck} = state
   const votes = people.filter(p=>p.voted)
@@ -106,20 +136,79 @@ function render() {
   }))
   $('result').textContent = open ? (state.result === null ? 'تخمین عددی ثبت نشد' : 'میانگین تخمین‌ها ‌ '+number(state.result)+' ساعت') :
     people[me].host ? '' : 'منتظر نمایش کارت‌ها توسط میزبان'
-  $('action').hidden = !people[me].host
+  if (mine == null || open) editingVote = false
+  const waiting = !open && mine != null && !editingVote
+  $('action').hidden = $('reset').hidden = !people[me].host
+  $('edit').hidden = !waiting
+  $('reset').disabled = !votes.length && !open
   $('action').disabled = !votes.length && !open
   $('action').textContent = open ? 'شروع دور بعد' : 'نمایش کارت‌ها'
   $('voting').hidden = open
+  $('picker').hidden = waiting
+  if ($('game').hidden === waiting) {
+    $('game').hidden = !waiting
+    resetGame()
+  }
+  if (waiting || open) {
+    $('cards').replaceChildren()
+    return
+  }
   $('cards').replaceChildren(...deck.map(value=>{
     const button = document.createElement('button')
     paintCard(button,value)
     button.ariaPressed = String(value === mine)
-    button.onclick = () => send('vote',value === mine ? null : value)
+    button.onclick = () => {
+      editingVote = false
+      send('vote',value === mine ? null : value)
+      if (socket.readyState === 1) $('picker').hidden = true
+    }
     return button
   }))
 }
+let frame, lastTick, obstacleX, jumpTime, score
+function resetGame() {
+  cancelAnimationFrame(frame)
+  frame = null
+  jumpTime = 0
+  score = 0
+  obstacleX = $('track').clientWidth * 0.85
+  $('rock').style.transform = 'translateX('+obstacleX+'px)'
+  $('bunny').style.transform = ''
+  $('score').textContent = 'امتیاز '+number(score)
+  $('gameHint').textContent = 'برای پریدن از روی قارچ، زمین بازی را لمس کن یا روی آن کلید فاصله بزن.'
+}
+function tick(time) {
+  if ($('room').hidden || $('game').hidden) return resetGame()
+  const dt = Math.min((time-lastTick)/1000,0.04)
+  lastTick = time
+  jumpTime = Math.max(0,jumpTime-dt)
+  const height = 480 * jumpTime * (0.72-jumpTime)
+  obstacleX -= (190 + Math.min(score,12)*8) * dt
+  if (obstacleX < -24) {
+    score++
+    $('score').textContent = 'امتیاز '+number(score)
+    obstacleX = $('track').clientWidth + Math.random()*60
+  }
+  $('bunny').style.transform = 'translateY('+(-height)+'px)'
+  $('rock').style.transform = 'translateX('+obstacleX+'px)'
+  if (obstacleX < 61 && obstacleX+18 > 42 && height < 18) {
+    frame = null
+    $('gameHint').textContent = 'به قارچ خوردی! برای بازی دوباره، زمین بازی را بزن.'
+    return
+  }
+  frame = requestAnimationFrame(tick)
+}
+$('track').onclick = () => {
+  if (frame == null) {
+    resetGame()
+    lastTick = performance.now()
+    frame = requestAnimationFrame(tick)
+  }
+  if (jumpTime === 0) jumpTime = 0.72
+}
 if (joining && /^[\w-]{22}$/.test($('code').value) && sessionStorage.getItem($('code').value)) {
-  connect({action:'join',id:$('code').value,token:sessionStorage[$('code').value],name:sessionStorage.person})
+  resumeRequest = {action:'join',id:$('code').value,token:sessionStorage[$('code').value],name:sessionStorage.person}
+  resume()
 }
 
 // Original miniature illustrations. Only constant SVG markup goes into the card.

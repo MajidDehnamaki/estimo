@@ -25,6 +25,7 @@ test('two voters, private votes, host controls, reconnect and next round',{timeo
         if (!state.error && action === 'reveal' && !state.open) return
         if (!state.error && action === 'vote' && state.mine !== data.value) return
         if (!state.error && action === 'next' && state.round !== (data.round || 1)+1) return
+        if (!state.error && action === 'reset' && (state.open || state.people.some(p=>p.voted))) return
         ws.off('state',receive)
         resolve(state)
       }
@@ -51,13 +52,33 @@ test('two voters, private votes, host controls, reconnect and next round',{timeo
   const voted = await request(b,'vote',{value:0})
   assert.equal(voted.open,false)
   assert.equal(voted.mine,0)
+  const disconnected = new Promise(resolve=>{
+    function onState(state) {
+      if (state.people[1]?.online !== false) return
+      a.off('state',onState)
+      resolve()
+    }
+    a.on('state',onState)
+  })
+  b.close()
+  await disconnected
   const c = await client()
   const resumed = await request(c,'join',{id:room.id,token:guest.token})
   assert.equal(resumed.people.length,2)
   assert.equal(resumed.mine,0)
+  c.send(JSON.stringify({action:'reset',round:1}))
+  assert.equal((await request(c,'vote',{value:0})).people[0].voted,true)
   const result = await request(a,'reveal')
   assert.deepEqual(result.people.map(p=>p.vote),[8,0])
   assert.equal(result.result,4)
+  const cleared = await request(a,'reset')
+  assert.equal(cleared.round,1)
+  assert.equal(cleared.result,undefined)
+  assert.equal(cleared.mine,null)
+  await request(a,'vote',{value:3})
+  await request(a,'reset')
+  await request(a,'vote',{value:5})
+  await request(a,'reveal')
   const next = await request(a,'next')
   assert.equal(next.round,2)
   assert.ok(next.people.every(p=>!p.voted))

@@ -31,12 +31,18 @@
 <div class="bar"><strong id="round"></strong><span id="count"></span></div>
 <div id="people"></div>
 <h2 id="result" aria-live="polite"></h2>
-<button id="action" class="primary"></button>
+<div id="roundActions"><button id="action" class="primary"></button><button id="reset">ریست انتخاب‌ها</button><button id="edit" hidden>ویرایش رأی</button></div>
 </div>
 <aside class="panel"><strong>دعوت هم‌تیمی‌ها</strong><img id="qr" alt="کد QR ورود به اتاق"><div dir="ltr" id="roomId"></div>
 <button id="copy">کپی لینک دعوت</button><input id="link" readonly dir="ltr" hidden aria-label="لینک دعوت"></aside>
 </div>
-<div class="panel" id="voting"><strong>تخمین شما چند ساعت است؟</strong><div id="cards" dir="ltr"></div></div>
+<div class="panel" id="voting">
+<div id="picker"><strong>تخمین شما چند ساعت است؟</strong><div id="cards" dir="ltr"></div></div>
+<div id="game" hidden>
+<div class="bar"><strong>پرش خرگوش</strong><span id="score"></span></div>
+<button id="track" aria-label="پرش خرگوش" aria-describedby="gameHint"><span id="bunny" aria-hidden="true">🐇</span><span id="rock" aria-hidden="true">🍄</span></button>
+<div id="gameHint" role="status"></div>
+</div></div>
 </section>
 <div id="status" role="alert"></div>
 </main>

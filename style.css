@@ -58,7 +58,15 @@ aside img{display:block;width:175px;max-width:100%;margin:auto}
 .card,#cards button{width:58px;height:82px;display:grid;place-items:center;border-radius:11px;font-size:23px;font-weight:800;background:white;border:2px solid #b9dbd4;box-shadow:0 3px #bdd7d3;padding:0}
 .card{margin:0 auto 9px}
 .ready{color:white;background:#007b6e;border-color:white}
-#action{max-width:225px;align-self:center}
+#roundActions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+#action{width:auto;margin:0}
+#game{max-width:620px;margin:auto}
+#track{position:relative;display:block;width:100%;height:128px;overflow:hidden;margin:8px 0;touch-action:manipulation;background:linear-gradient(#dbf4ff,#f6fcff 76%,#addd9c 76%,#c5e9ad);border-color:#abd3c7}
+#track::before{content:'☁　 ☁';position:absolute;top:0;left:15%;color:white;font:30px/1.3 sans-serif}
+#bunny,#rock{position:absolute;bottom:24%;left:0;line-height:1}
+#bunny{left:36px;font-size:32px;scale:-1 1}
+#rock{font-size:24px}
+#gameHint,#score{font-size:14px;color:#42605c}
 h2{font-size:19px;margin-bottom:12px}
 #cards{gap:10px;margin-bottom:4px}
 #cards [aria-pressed=true]{transform:translateY(-7px)}

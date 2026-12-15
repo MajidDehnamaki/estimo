@@ -106,10 +106,10 @@ wss.on('connection', (socket,req) => {
         room.open = true
         const votes = [...room.members.values()].map(p=>p.vote).filter(Number.isFinite)
         room.result = votes.length ? votes.reduce((sum,v)=>sum+v,0) / votes.length : null
-      } else if (player === room.host && m.action === 'next' && room.open) {
+      } else if (player === room.host && (m.action === 'reset' || (m.action === 'next' && room.open))) {
         room.open = false
         delete room.result
-        room.round++
+        if (m.action === 'next') room.round++
         for (const p of room.members.values()) p.vote = null
       } else if (m.action === 'leave') {
         remove()
@@ -131,7 +131,7 @@ wss.on('connection', (socket,req) => {
   socket.on('close',()=>{
     if (player?.socket !== socket) return
     player.socket = null
-    player.timer = setTimeout(remove,30000).unref()
+    player.timer = setTimeout(remove,10 * 60 * 1000).unref()
     broadcast(room)
   })
 })
